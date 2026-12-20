@@ -3,20 +3,21 @@ name: Jekyll site CI
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
-    - name: Build the site in the jekyll/builder container
+    - name: Build the site in the Jekyll container
       run: |
-        docker run \
-        -v ${{ github.workspace }}:/srv/jekyll \
-        -v ${{ github.workspace }}/_site:/srv/jekyll/_site \
-        jekyll/builder:latest /bin/bash -c \
-        "apk update && \
-        apk add py3-pygments && \
+        docker run --rm \
+        -v "${{ github.workspace }}:/srv/jekyll" \
+        -v "${{ github.workspace }}/_site:/srv/jekyll/_site" \
+        jekyll/jekyll:4.4.1 /bin/bash -c \
+        "apt-get update && \
+        apt-get install -y --no-install-recommends python3-pygments && \
         chmod -R 777 /srv/jekyll && \
         jekyll build --config _config.yml,_config-fvwm2rc.yml"
     - name: Upload artifact
